@@ -3,9 +3,7 @@
 #include <math.h>
 #include <time.h>
 
-// ====================
-// Hàm load file .bin (trọng số)
-// ====================
+
 float* load_bin(const char* filename, size_t size) {
     FILE* f = fopen(filename, "rb");
     if (!f) {
@@ -18,9 +16,8 @@ float* load_bin(const char* filename, size_t size) {
     return buffer;
 }
 
-// ====================
-// Hàm đọc 1 ảnh CIFAR-10 (RGB interleaved chuẩn Keras)
-// ====================
+
+
 int load_cifar10_image(const char* filename, int index, float* image, int* label) {
     FILE* f = fopen(filename, "rb");
     if (!f) {
@@ -39,9 +36,9 @@ int load_cifar10_image(const char* filename, int index, float* image, int* label
     fread(buf, 1, record_size, f);
     fclose(f);
 
-    *label = buf[0];  // byte đầu tiên là nhãn
+    *label = buf[0];  
 
-    // CIFAR-10 binary: [1024R][1024G][1024B]
+  
     for (int p = 0; p < 32*32; p++) {
         int r = buf[1 + p];
         int g = buf[1 + 1024 + p];
@@ -54,9 +51,9 @@ int load_cifar10_image(const char* filename, int index, float* image, int* label
     return 0;
 }
 
-// ====================
-// Các hàm toán học CNN
-// ====================
+
+// HAM TOAN HOC
+
 void relu(float* data, int size) {
     for (int i = 0; i < size; i++) if (data[i] < 0) data[i] = 0;
 }
@@ -89,9 +86,9 @@ void batchnorm(float* data, int H, int W, int C,
     }
 }
 
-// ====================
-// Conv2D stride=1, padding=1
-// ====================
+// HIDDEN LAYERS
+
+//CONV2D
 void conv2d(float* input, int H, int W, int Cin,
             float* kernel, int Kh, int Kw, int Cout,
             float* bias,
@@ -123,9 +120,8 @@ void conv2d(float* input, int H, int W, int Cin,
     }
 }
 
-// ====================
+
 // MaxPool 2x2 stride=2
-// ====================
 void maxpool2d(float* input, int H, int W, int C,
                float* output, int Hout, int Wout) {
     for (int c = 0; c < C; c++) {
@@ -146,9 +142,8 @@ void maxpool2d(float* input, int H, int W, int C,
     }
 }
 
-// ====================
+
 // Dense
-// ====================
 void dense(float* input, int In,
            float* kernel, float* bias, int Out,
            float* output) {
@@ -161,9 +156,8 @@ void dense(float* input, int In,
     }
 }
 
-// ====================
-// Pipeline inference cho 1 ảnh
-// ====================
+
+// Pipeline inference 
 int infer_one(float* input,
               float* conv0_w, float* conv0_b,
               float* conv1_w, float* conv1_b,
@@ -215,13 +209,11 @@ int infer_one(float* input,
         }
     }
 
-    free(fc1_out);
+    free(fc1_out); 
     return pred;
 }
 
-// ====================
-// Hàm test nhiều ảnh ngẫu nhiên để tính accuracy
-// ====================
+// TEST 
 void test_accuracy(const char* test_file, int num_samples,
                    float* conv0_w, float* conv0_b,
                    float* conv1_w, float* conv1_b,
@@ -232,7 +224,7 @@ void test_accuracy(const char* test_file, int num_samples,
 
     int correct = 0;
     for (int idx = 0; idx < num_samples; idx++) {
-        int rand_index = rand() % 10000;  // lấy ngẫu nhiên ảnh trong tập test
+        int rand_index = rand() % 10000;  
 
         float* input = (float*)malloc(32*32*3 * sizeof(float));
         int true_label;
@@ -252,7 +244,7 @@ void test_accuracy(const char* test_file, int num_samples,
         int ok = (pred == true_label);
         if (ok) correct++;
 
-        // In chi tiết kết quả từng test
+        
         printf("Test #%d (Index %d): Real = %s, Pred = %s -> %s\n",
                idx, rand_index,
                class_names[true_label], class_names[pred],
@@ -263,9 +255,8 @@ void test_accuracy(const char* test_file, int num_samples,
            num_samples, (correct * 100.0f) / num_samples);
 }
 
-// ====================
+
 // Main
-// ====================
 int main() {
     srand(time(NULL));
 
@@ -274,7 +265,7 @@ int main() {
         "dog", "frog", "horse", "ship", "truck"
     };
 
-    // === Load weights ===
+    
     float* conv0_w = load_bin("weights_bin/layer0_param0.bin", 3*3*3*32);
     float* conv0_b = load_bin("weights_bin/layer0_param1.bin", 32);
 
@@ -293,7 +284,7 @@ int main() {
     float* fc1_b = load_bin("weights_bin/layer6_param1.bin", 10);
 
   
-    test_accuracy("cifar-10-batches-bin/test_batch.bin", 500,
+    test_accuracy("cifar-10-batches-bin/test_batch.bin", 1000,
                   conv0_w, conv0_b,
                   conv1_w, conv1_b,
                   bn_g, bn_b, bn_m, bn_v,
